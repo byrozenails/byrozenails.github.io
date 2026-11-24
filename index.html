@@ -562,9 +562,20 @@ $('form').onsubmit = function (e) {
   api('reserver', d).then(function (r) {
     var attente = !!(r && r.aConfirmer);
     $('okTitre').textContent = attente ? 'Demande envoyée !' : 'C’est réservé !';
-    $('okInfo').textContent = attente
+    var info = esc(attente
       ? 'Roze doit confirmer ton rendez-vous : tu recevras un mail dès qu’elle l’a validé (avec l’adresse).'
-      : 'Tu vas recevoir un email de confirmation, puis un rappel la veille.';
+      : 'Tu vas recevoir un email de confirmation, puis un rappel la veille.');
+    // Acompte demandé (absence passée ou créneau exceptionnel) : on l'affiche avec le bouton de paiement
+    if (r && r.acompte) {
+      info = '<span style="display:block;background:#fff4e5;border:1px solid #f0c98a;border-radius:14px;padding:14px;margin-top:6px;color:var(--ink)">' +
+        '<b>💶 Acompte de ' + r.acompte + ' € à régler</b><br>' +
+        (r.absence ? 'Suite à une absence non prévenue lors d’un précédent rendez-vous, un acompte' : 'Un acompte') +
+        ' est demandé pour valider ton rendez-vous (déduit du prix, gardé en cas d’absence). Roze confirmera dès qu’elle l’aura reçu.' +
+        (r.lienAcompte ? '<br><a class="btn" style="display:inline-block;margin-top:12px;text-decoration:none" href="' + esc(r.lienAcompte) +
+          '" target="_blank" rel="noopener">✅ Payer l’acompte (' + r.acompte + ' €)</a><br><small>Sur Revolut, indique le montant : ' + r.acompte + ' €.</small>' : '') +
+        '</span>';
+    }
+    $('okInfo').innerHTML = info;
     $('okTxt').innerHTML = '<b>' + esc(S.presta.nom) + '</b><br>' + dateLongue(S.date) + ' à ' + S.heure.replace(':', 'h');
     aller(4);
   }).catch(function (e) {
