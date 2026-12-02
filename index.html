@@ -571,8 +571,10 @@ $('form').onsubmit = function (e) {
     if (r && r.acompte) {
       info = '<span style="display:block;background:#fff4e5;border:1px solid #f0c98a;border-radius:14px;padding:14px;margin-top:6px;color:var(--ink)">' +
         '<b>💶 Acompte de ' + r.acompte + ' € à régler</b><br>' +
-        (r.absence ? 'Suite à une absence non prévenue lors d’un précédent rendez-vous, un acompte' : 'Un acompte') +
-        ' est demandé pour valider ton rendez-vous (déduit du prix, gardé en cas d’absence). Roze confirmera dès qu’elle l’aura reçu.' +
+        (r.absence
+          ? 'Comme tu ne t’es pas présentée à un précédent rendez-vous sans prévenir, un acompte de ' + (r.acomptePct || 50) +
+            ' % du prix est demandé pour valider celui-ci. Il est déduit du prix de ta prestation, et gardé en cas de nouvelle absence. Roze confirmera ton rendez-vous dès qu’elle l’aura reçu.'
+          : 'Un acompte est demandé pour valider ton rendez-vous (déduit du prix, gardé en cas d’absence). Roze confirmera dès qu’elle l’aura reçu.') +
         (r.lienAcompte ? '<br><a class="btn" style="display:inline-block;margin-top:12px;text-decoration:none" href="' + esc(r.lienAcompte) +
           '" target="_blank" rel="noopener">✅ Payer l’acompte (' + r.acompte + ' €)</a><br><small>Sur Revolut, indique le montant : ' + r.acompte + ' €.</small>' : '') +
         '</span>';
