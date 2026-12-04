@@ -147,7 +147,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:10px 20px 30
       <input id="f-tel" type="tel" autocomplete="tel" required>
       <label for="f-email">Email (pour ta confirmation)</label>
       <input id="f-email" type="email" autocomplete="email" required>
-      <p class="hint">⚠️ Le mail de confirmation arrive souvent dans les <b>spams / courrier indésirable</b>.</p>
+      <p class="hint">⚠️ <b>Vérifie bien ton adresse mail</b> : c’est là que tu reçois tout pour gérer ton rendez-vous (acompte, confirmation, rappel). Le mail arrive souvent dans les <b>spams</b>.</p>
       <div id="optionsZone"></div>
       <label for="f-depose">As-tu des ongles à déposer ?</label>
       <select id="f-depose" required>
@@ -171,8 +171,9 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:10px 20px 30
           <li><span class="ico">⏳</span><span><b>Prévois du temps :</b> une prestation peut durer plus longtemps que prévu. Une dépose, par exemple, peut prendre jusqu’à 45 min, car elle est faite en douceur avec des produits qui préservent ton ongle naturel. Si tu es pressée, choisis plutôt un autre créneau.</span></li>
           <li><span class="ico">💅</span><span><b>Tests de vernis :</b> tu peux en essayer 1 ou 2. Au-delà, ils sont facturés : ce sont des vernis de qualité et chaque flacon ouvert a un coût.</span></li>
           <li><span class="ico">🤍</span><span><b>Respect :</b> merci de respecter le travail réalisé ainsi que le fonctionnement du studio.</span></li>
-          <li><span class="ico">📵</span><span><b>Absence :</b> en cas d’absence sans prévenir au moins 24 h avant, un acompte de 50 % du prix sera demandé pour tes prochains rendez-vous. La veille, tu reçois un mail pour confirmer ta venue.</span></li>
-          <li><span class="ico">🌙</span><span><b>Créneaux exceptionnels</b> (soir, dimanche) : un acompte de 5 € est demandé pour valider le rendez-vous. Il est déduit du prix, et gardé en cas d’absence ou d’annulation moins de 24 h avant.</span></li>
+          <li><span class="ico">📵</span><span><b>Acompte de 5 € :</b> près d’1 rendez-vous sur 2 n’est pas honoré, alors un acompte est demandé pour valider chaque réservation. Il est déduit du prix, et remboursé si tu annules au moins 24 h à l’avance ou pour une raison valable. En cas d’absence sans prévenir, il est gardé.</span></li>
+          <li><span class="ico">📩</span><span><b>Ton rendez-vous est confirmé</b> dès que Roze a reçu ton acompte : tu reçois alors un mail de confirmation. La veille, tu reçois un mail pour confirmer ta venue.</span></li>
+          <li><span class="ico">🌙</span><span><b>Créneaux exceptionnels</b> (soir, dimanche) : un supplément s’applique (+10 € le soir, +15 € le dimanche).</span></li>
           <li><span class="ico">🚫</span><span><b>Aucun manque de respect ne sera toléré.</b></span></li>
         </ul>
         <label class="regle-ok"><input type="checkbox" id="f-regles"> J’ai lu et j’accepte les règles du studio 💕</label>
@@ -189,7 +190,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:10px 20px 30
       <h2 id="okTitre">C’est réservé !</h2>
       <p id="okTxt"></p>
       <p id="okInfo">Tu vas recevoir un email de confirmation, puis un rappel la veille.</p>
-      <p class="alerte">⚠️ Le mail de confirmation arrive souvent dans les <b>spams / courrier indésirable</b>. Pense à y regarder et à cliquer sur « Ce n’est pas un spam » pour bien recevoir le rappel de la veille.</p>
+      <p class="alerte">⚠️ <b>Vérifie ta boîte mail</b> : c’est là que tu reçois tout pour gérer ton rendez-vous (acompte, confirmation, rappel, annulation). Le mail arrive souvent dans les <b>spams / courrier indésirable</b> : pense à y regarder et à cliquer sur « Ce n’est pas un spam ».</p>
       <button class="back" onclick="recommencer()">← Retour à l’accueil</button>
     </div>
   </section>
@@ -509,8 +510,8 @@ function majRecap() {
   var total = prixDe(S.presta, S.date) + optPrix + (S.supp || 0);
   var html = '<b>' + esc(S.presta.nom) + opts.map(function (o) { return ' + ' + esc(o.nom); }).join('') + '</b> · ' + total + ' €<br>' +
     dateLongue(S.date) + ' à ' + S.heure.replace(':', 'h');
-  if (S.exc) html += '<br><small>🌙 Créneau exceptionnel : supplément de ' + S.supp + ' € inclus. Roze doit confirmer ton rendez-vous, et un acompte de 5 € est demandé pour le valider.</small>';
-  else if (S.demain) html += '<br><small>⏳ Réservation après 19h la veille : Roze doit la confirmer.</small>';
+  html += '<br><small>💶 Un acompte de 5 € sera demandé pour valider ton rendez-vous (déduit du prix).' +
+    (S.exc ? ' 🌙 Créneau exceptionnel : supplément de ' + S.supp + ' € inclus.' : '') + '</small>';
   $('recap3').innerHTML = html;
 }
 function afficherOptions() {
@@ -535,7 +536,7 @@ function choisirHeure(h) {
   var cr = (S.creneaux || []).filter(function (x) { return x.h === h; })[0] || {};
   S.supp = cr.supp || 0;
   S.exc = !!cr.exc;
-  S.demain = !!cr.exc || aConfirmer(S.date);
+  S.demain = true;   // acompte obligatoire : toutes les réservations sont validées par Roze
   S.options = (S.options || []).filter(function (id) { return optionsDispo().some(function (o) { return o.id === id; }); });
   afficherOptions();
   majRecap();
@@ -564,21 +565,14 @@ $('form').onsubmit = function (e) {
   api('reserver', d).then(function (r) {
     var attente = !!(r && r.aConfirmer);
     $('okTitre').textContent = attente ? 'Demande envoyée !' : 'C’est réservé !';
-    var info = esc(attente
-      ? 'Roze doit confirmer ton rendez-vous : tu recevras un mail dès qu’elle l’a validé (avec l’adresse).'
-      : 'Tu vas recevoir un email de confirmation, puis un rappel la veille.');
-    // Acompte demandé (absence passée ou créneau exceptionnel) : on l'affiche avec le bouton de paiement
-    if (r && r.acompte) {
-      info = '<span style="display:block;background:#fff4e5;border:1px solid #f0c98a;border-radius:14px;padding:14px;margin-top:6px;color:var(--ink)">' +
-        '<b>💶 Acompte de ' + r.acompte + ' € à régler</b><br>' +
-        (r.absence
-          ? 'Comme tu ne t’es pas présentée à un précédent rendez-vous sans prévenir, un acompte de ' + (r.acomptePct || 50) +
-            ' % du prix est demandé pour valider celui-ci. Il est déduit du prix de ta prestation, et gardé en cas de nouvelle absence. Roze confirmera ton rendez-vous dès qu’elle l’aura reçu.'
-          : 'Un acompte est demandé pour valider ton rendez-vous (déduit du prix, gardé en cas d’absence). Roze confirmera dès qu’elle l’aura reçu.') +
-        (r.lienAcompte ? '<br><a class="btn" style="display:inline-block;margin-top:12px;text-decoration:none" href="' + esc(r.lienAcompte) +
-          '" target="_blank" rel="noopener">✅ Payer l’acompte (' + r.acompte + ' €)</a><br><small>Sur Revolut, indique le montant : ' + r.acompte + ' €.</small>' : '') +
-        '</span>';
-    }
+    var mt = (r && r.acompte) || 5;
+    $('okTitre').textContent = 'Plus qu’une étape : l’acompte 💶';
+    var info = '<span style="display:block;background:#fff4e5;border:1px solid #f0c98a;border-radius:14px;padding:16px;margin-top:6px;color:var(--ink);text-align:left;line-height:1.5">' +
+      '<b>Pourquoi un acompte ?</b><br>Près d’1 rendez-vous sur 2 n’est pas honoré 😔. Pour protéger les créneaux, un acompte de <b>' + mt + ' €</b> est demandé pour valider chaque réservation.<br><br>' +
+      '✅ Il est <b>déduit du prix</b> de ta prestation.<br>↩️ Il est <b>remboursé</b> si tu annules au moins 24 h à l’avance ou pour une raison valable.' +
+      (r && r.lienAcompte ? '<a class="btn full" style="display:block;margin-top:14px;text-align:center;text-decoration:none" href="' + esc(r.lienAcompte) +
+        '" target="_blank" rel="noopener">Payer l’acompte de ' + mt + ' € sur Revolut</a><small style="display:block;margin-top:6px;text-align:center">Sur Revolut, indique le montant : <b>' + mt + ' €</b>.</small>' : '') +
+      '<br>Dès que Roze a reçu ton acompte, tu reçois un <b>mail de confirmation</b> de ton rendez-vous. Ton créneau est bloqué pour toi en attendant.</span>';
     $('okInfo').innerHTML = info;
     $('okTxt').innerHTML = '<b>' + esc(S.presta.nom) + '</b><br>' + dateLongue(S.date) + ' à ' + S.heure.replace(':', 'h');
     aller(4);
